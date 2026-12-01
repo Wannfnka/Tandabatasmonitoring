@@ -3,20 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="only light">
-<meta name="theme-color" content="#172638">
 <title>Tanda Batas Monitoring</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%8D%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#13253A">
+<meta name="application-name" content="Tanda Batas">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tanda Batas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-html,body{margin:0;height:100%;background:#E9EDF1;color-scheme:only light}
-iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+:root{--bn:0px}
+html,body{margin:0;height:100%;background:#13253A;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+iframe{position:fixed;left:0;right:0;width:100%;border:0;background:#EDEBE0;
+ top:calc(env(safe-area-inset-top,0px) + var(--bn));
+ height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--bn))}
+#bn{display:none;position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:46px;box-sizing:border-box;padding:0 10px;background:#F5821F;color:#13253A;font-size:14px;font-weight:600;align-items:center;gap:8px;z-index:5}
+#bn span{flex:1;line-height:1.2}
+#bn button{border:0;border-radius:8px;padding:8px 12px;font:inherit;background:#13253A;color:#fff}
+#bn button.x{background:transparent;color:#13253A;font-size:18px;padding:4px 8px}
+#ld,#off{position:fixed;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#13253A;color:#fff;text-align:center;padding:24px;z-index:9}
+#ld img{width:96px;height:96px;border-radius:22px}
+#off{display:none;z-index:10}
+#off button{border:0;border-radius:99px;padding:12px 24px;font:600 15px system-ui,sans-serif;background:#F5821F;color:#13253A}
+.dot{width:34px;height:34px;border:4px solid rgba(255,255,255,.25);border-top-color:#F5821F;border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-<iframe title="Tanda Batas Monitoring"
-  src="https://script.google.com/macros/s/AKfycbxkmRa7kYk6s9h--uT_YAb16TorGd4uoEU3vL0heh3uCqYKbdclgQkhVJ56EvTql2iTlQ/exec"
-  allow="clipboard-write"></iframe>
-<noscript>Aktifkan JavaScript, atau buka langsung:
-<a href="https://script.google.com/macros/s/AKfycbxkmRa7kYk6s9h--uT_YAb16TorGd4uoEU3vL0heh3uCqYKbdclgQkhVJ56EvTql2iTlQ/exec">Tanda Batas Monitoring</a></noscript>
+<div id="bn"><span id="bt"></span><button id="bb" type="button">Pasang</button><button class="x" id="bx" type="button" aria-label="Tutup">&times;</button></div>
+<iframe id="fr" title="Tanda Batas Monitoring" allow="clipboard-write"
+  src="https://script.google.com/macros/s/AKfycbxkmRa7kYk6s9h--uT_YAb16TorGd4uoEU3vL0heh3uCqYKbdclgQkhVJ56EvTql2iTlQ/exec"></iframe>
+<div id="ld"><img src="icon-192.png" alt=""><div class="dot"></div><div>Memuat Tanda Batas Monitoring...</div></div>
+<div id="off"><img src="icon-192.png" alt="" width="72" height="72" style="border-radius:16px"><div style="font-size:18px;font-weight:700">Tidak ada koneksi internet</div><div style="opacity:.8;max-width:280px">Aplikasi membutuhkan internet. Sesi loginmu tetap tersimpan, jadi kamu tidak perlu masuk ulang.</div><button type="button" onclick="location.reload()">Coba lagi</button></div>
+<script>
+(function () {
+  var fr = document.getElementById('fr'), ld = document.getElementById('ld'), off = document.getElementById('off');
+  var bn = document.getElementById('bn'), bt = document.getElementById('bt'), bb = document.getElementById('bb'), bx = document.getElementById('bx');
+  var SRC = fr.getAttribute('src'), dp = null;
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function hideLd() { ld.style.display = 'none'; }
+  fr.addEventListener('load', hideLd); setTimeout(hideLd, 15000);
+  function net() { off.style.display = navigator.onLine ? 'none' : 'flex'; }
+  window.addEventListener('offline', net);
+  window.addEventListener('online', function () { net(); fr.setAttribute('src', SRC); });
+  net();
+  window.addEventListener('load', function () { net(); setTimeout(net, 1500); });
+  function showB(text, withBtn) {
+    if (standalone || ls('tbm_nb')) return;
+    bt.textContent = text; bb.style.display = withBtn ? '' : 'none';
+    bn.style.display = 'flex'; document.documentElement.style.setProperty('--bn', '46px');
+  }
+  function hideB() { bn.style.display = 'none'; document.documentElement.style.setProperty('--bn', '0px'); }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dp = e; showB('Pasang aplikasi ini di perangkatmu', true); });
+  window.addEventListener('appinstalled', hideB);
+  bb.addEventListener('click', function () { if (dp) { dp.prompt(); dp.userChoice.then(hideB, hideB); dp = null; } });
+  bx.addEventListener('click', function () { ls('tbm_nb', '1'); hideB(); });
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) showB('iPhone: ketuk ikon Bagikan, lalu "Tambah ke Layar Utama"', false);
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+})();
+</script>
 </body>
 </html>
