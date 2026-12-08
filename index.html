@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tanda Batas Monitoring</title>
+<meta name="theme-color" content="#13253A">
+<meta name="application-name" content="Tanda Batas">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tanda Batas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bn:0px}
+html,body{margin:0;height:100%;background:#13253A;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+iframe{position:fixed;left:0;right:0;width:100%;border:0;background:#EDEBE0;
+ top:calc(env(safe-area-inset-top,0px) + var(--bn));
+ height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--bn))}
+#bn{display:none;position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:46px;box-sizing:border-box;padding:0 10px;background:#F5821F;color:#13253A;font-size:14px;font-weight:600;align-items:center;gap:8px;z-index:5}
+#bn span{flex:1;line-height:1.2}
+#bn button{border:0;border-radius:8px;padding:8px 12px;font:inherit;background:#13253A;color:#fff}
+#bn button.x{background:transparent;color:#13253A;font-size:18px;padding:4px 8px}
+#ld,#off{position:fixed;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#13253A;color:#fff;text-align:center;padding:24px;z-index:9}
+#ld{background:#EDEBE0;color:#13253A;font-weight:600;gap:12px}
+.svl{display:flex;justify-content:center}.svl .rot{transform-origin:60px 60px;animation:svr 1.7s linear infinite}.svl .rot2{transform-origin:60px 60px;animation:svr 3.6s linear infinite reverse}.svl .pls{animation:svp 1.7s ease-in-out infinite}
+@keyframes svr{to{transform:rotate(360deg)}}@keyframes svp{0%,100%{opacity:.3}50%{opacity:1}}
+.dts:after{content:"";animation:dts 1.4s steps(1) infinite}@keyframes dts{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+#off{display:none;z-index:10}
+#off button{border:0;border-radius:99px;padding:12px 24px;font:600 15px system-ui,sans-serif;background:#F5821F;color:#13253A}
+.dot{width:34px;height:34px;border:4px solid rgba(255,255,255,.25);border-top-color:#F5821F;border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="bn"><span id="bt"></span><button id="bb" type="button">Pasang</button><button class="x" id="bx" type="button" aria-label="Tutup">&times;</button></div>
+<iframe id="fr" title="Tanda Batas Monitoring" allow="clipboard-write"
+  src="https://script.google.com/macros/s/AKfycbxkmRa7kYk6s9h--uT_YAb16TorGd4uoEU3vL0heh3uCqYKbdclgQkhVJ56EvTql2iTlQ/exec"></iframe>
+<div id="ld"><div class="svl"><svg viewBox="0 0 120 120" width="112" height="112"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="5" stroke-dasharray="1.2 4.25"/><circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="6"/><g class="rot"><circle cx="60" cy="60" r="44" fill="none" stroke="#F5821F" stroke-width="6" stroke-linecap="round" stroke-dasharray="80 197"/></g><g class="rot2"><circle cx="60" cy="60" r="34" fill="none" stroke="#D69A35" stroke-width="2" stroke-opacity=".8" stroke-dasharray="3 9"/></g><g class="pls" stroke="#F5821F" stroke-width="1.6" stroke-linecap="round"><path d="M60 6v9M60 105v9M6 60h9M105 60h9"/></g><g transform="translate(34 34) scale(2.17)" fill="none" stroke="#F5821F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5H7z"/><path d="M17 6.5h3"/><path d="M12 9v4"/><path d="M12 13L7 21M12 13l5 8M12 13v8"/></g></svg></div><div class="bt">Memuat aplikasi<span class="dts"></span></div></div>
+<div id="off"><img src="icon-192.png" alt="" width="72" height="72" style="border-radius:16px"><div style="font-size:18px;font-weight:700">Tidak ada koneksi internet</div><div style="opacity:.8;max-width:280px">Aplikasi membutuhkan internet. Sesi loginmu tetap tersimpan, jadi kamu tidak perlu masuk ulang.</div><button type="button" onclick="location.reload()">Coba lagi</button></div>
+<script>
+(function () {
+  var fr = document.getElementById('fr'), ld = document.getElementById('ld'), off = document.getElementById('off');
+  var bn = document.getElementById('bn'), bt = document.getElementById('bt'), bb = document.getElementById('bb'), bx = document.getElementById('bx');
+  var SRC = fr.getAttribute('src'), dp = null, mode = '';
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function hideLd() { ld.style.display = 'none'; }
+  fr.addEventListener('load', function () { setTimeout(hideLd, 6000); }); setTimeout(hideLd, 20000);
+  function net() { off.style.display = navigator.onLine ? 'none' : 'flex'; }
+  window.addEventListener('offline', net);
+  window.addEventListener('online', function () { net(); fr.setAttribute('src', SRC); });
+  net();
+  window.addEventListener('load', function () { net(); setTimeout(net, 1500); });
+  function showB(text, withBtn, m, force) {
+    if (!force && (standalone || ls('tbm_nb'))) return;
+    mode = m || 'install'; bt.textContent = text; bb.textContent = mode === 'notif' ? 'Aktifkan' : 'Pasang'; bb.style.display = withBtn ? '' : 'none';
+    bn.style.display = 'flex'; document.documentElement.style.setProperty('--bn', '46px');
+  }
+  function hideB() { bn.style.display = 'none'; document.documentElement.style.setProperty('--bn', '0px'); }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dp = e; showB('Pasang aplikasi ini di perangkatmu', true, 'install'); });
+  window.addEventListener('appinstalled', hideB);
+  bb.addEventListener('click', function () {
+    if (mode === 'notif') { try { Notification.requestPermission().then(hideB, hideB); } catch (e) { hideB(); } return; }
+    if (dp) { dp.prompt(); dp.userChoice.then(hideB, hideB); dp = null; }
+  });
+  bx.addEventListener('click', function () { ls(mode === 'notif' ? 'tbm_nn' : 'tbm_nb', '1'); hideB(); });
+  // ===== Pesan dari aplikasi (di dalam iframe): notifikasi dan angka lencana pada ikon =====
+  function okOrigin(o) { try { var h = new URL(o).hostname; return /(^|\.)googleusercontent\.com$/.test(h) || /(^|\.)google\.com$/.test(h); } catch (e) { return false; } }
+  function askN() { if (!window.Notification || Notification.permission !== 'default' || ls('tbm_nn')) return; showB('Aktifkan notifikasi laporan baru?', true, 'notif', true); }
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!d || d.tbm !== 1 || !okOrigin(e.origin)) return;
+    if (d.type === 'badge') {
+      try { var n = parseInt(d.n, 10) || 0; if (n > 0) { if (navigator.setAppBadge) navigator.setAppBadge(n); } else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (x) {}
+    } else if (d.type === 'notify') {
+      if (window.Notification && Notification.permission === 'granted' && navigator.serviceWorker) {
+        navigator.serviceWorker.ready.then(function (r) {
+          return r.showNotification(String(d.title || 'Tanda Batas').slice(0, 80), { body: String(d.body || '').slice(0, 200), icon: 'icon-192.png', badge: 'icon-192.png', tag: String(d.tag || 'tbm'), renotify: true, vibrate: [120, 60, 120] });
+        }).catch(function () {});
+      }
+    } else if (d.type === 'hello') { hideLd(); }
+    else if (d.type === 'ready') { askN(); }
+  });
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) showB('iPhone: ketuk ikon Bagikan, lalu "Tambah ke Layar Utama"', false, 'install');
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+})();
+</script>
+</body>
+</html>
